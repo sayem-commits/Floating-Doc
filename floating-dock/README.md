@@ -194,12 +194,24 @@ pins=launchpad|spotlight|settings|C:\Windows\System32\notepad.exe|recycle
 Change the file and pick **Reload settings file** from the dock's right-click
 menu (or restart the app).
 
-## Quick start (prebuilt binary)
+## Quick start (download the exe)
 
 A release build cross-compiled for 64-bit Windows (`x86_64-pc-windows-gnu`,
 Rust 1.88, rust-lld, zero dependencies) is included at
-**`prebuilt/floating-dock.exe`** (~630 KB). Copy it to any folder on a
-Windows 10/11 x64 machine and double-click it — nothing else to install.
+**`floating-dock/prebuilt/floating-dock.exe`** (~630 KB).
+
+**Direct download:** <https://github.com/sayem-commits/Floating-Doc/raw/main/floating-dock/prebuilt/floating-dock.exe>
+(if your browser blocks it, open the file page and click the download arrow:
+<https://github.com/sayem-commits/Floating-Doc/blob/main/floating-dock/prebuilt/floating-dock.exe>)
+
+Copy it to any folder on a Windows 10/11 x64 machine and double-click it —
+nothing else to install. If SmartScreen shows "Windows protected your PC",
+click **More info → Run anyway** (the binary is not code-signed).
+
+> If nothing appears when you run it: check that no other `floating-dock.exe` is
+> already running (a second copy shows an "already running" dialog instead of
+> starting), and look at the tray area of the taskbar for the Floating Dock
+> icon. Every startup failure now shows a message box explaining what failed.
 
 ## Building on Windows 10
 

@@ -682,13 +682,7 @@ impl DockState {
                 self.render();
                 return;
             }
-            // HDROP from Explorer dropped on the dock?
-            let hdrop = unsafe { DragQueryFileW(lparam as HANDLE, 0xFFFF_FFFF, std::ptr::null_mut(), 0) };
-            if hdrop > 0 {
-                self.accept_dropped_files(lparam as HANDLE);
-                return;
-            }
-            let _ = lx;
+            let _ = (lx, lparam);
             if let Some(pin) = self.pins.get(idx).cloned() {
                 if self.cfg.bounce && matches!(pin.kind, PinKind::App | PinKind::Url | PinKind::ShellCommand(_)) {
                     self.bounce = Some((idx, now_ms()));
@@ -950,6 +944,10 @@ unsafe fn TrackMouseForLeave(hwnd: HWND) {
 pub unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -> LRESULT {
     if msg == WM_CREATE {
         DragAcceptFiles(hwnd, 1);
+        // A drop on the dock delivers WM_DROPFILES to the window procedure
+        // (lParam of WM_LBUTTONUP is never an HDROP), so files dragged from
+        // Explorer are handled here.
+        return 0;
     }
     match msg {
         WM_TIMER => {
@@ -958,6 +956,10 @@ pub unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARA
                     d.tick();
                 });
             }
+            0
+        }
+        WM_DROPFILES => {
+            super::app::with_dock(|d| d.accept_dropped_files(w as HANDLE));
             0
         }
         WM_MOUSEACTIVATE => {
