@@ -1,0 +1,26 @@
+[package]
+name = "floating-dock"
+version = "1.0.0"
+edition = "2021"
+description = "A macOS-style Dock, menu bar, Spotlight and Launchpad for Windows 10 — pure Rust, zero dependencies."
+license = "MIT"
+publish = false
+
+# Standalone workspace: this crate is intentionally independent from the rest of
+# the repository so it builds with nothing but `cargo build --release`
+# (no registry access, no Node.js, no Tauri, no third-party crates at all).
+[workspace]
+
+[[bin]]
+name = "floating-dock"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[profile.dev]
+opt-level = 1
