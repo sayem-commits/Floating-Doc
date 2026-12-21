@@ -245,7 +245,28 @@ fn register_root_class() -> HWND {
     }
 }
 
+/// Show a fatal startup error in a message box. Release builds use the
+/// Windows GUI subsystem, so there is no console to print to.
+fn fatal(title: &str, text: &str) {
+    unsafe {
+        let t = to_wide(text);
+        let c = to_wide(title);
+        MessageBoxW(0, t.as_ptr(), c.as_ptr(), MB_OK | MB_ICONERROR);
+    }
+}
+
 pub fn run() {
+    // Install a panic hook that reports the failure instead of vanishing.
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let msg = format!("Floating Dock hit an unexpected error:\n\n{info}\n\nIf this keeps happening, delete %APPDATA%\\FloatingDock\\config.ini and try again.");
+        unsafe {
+            let t = to_wide(&msg);
+            let c = to_wide("Floating Dock");
+            MessageBoxW(0, t.as_ptr(), c.as_ptr(), MB_OK | MB_ICONERROR);
+        }
+        default_hook(info);
+    }));
     unsafe {
         // Per-monitor DPI awareness (v2) where available, system DPI otherwise.
         #[cfg(windows)]
@@ -268,15 +289,18 @@ pub fn run() {
         let mutex = CreateMutexW(std::ptr::null(), 0, mutex_name.as_ptr());
         if mutex != 0 && GetLastError() == 183 {
             // ERROR_ALREADY_EXISTS
+            fatal("Floating Dock", "Floating Dock is already running.\n\nLook for the dock at the bottom of the screen, or the tray icon in the notification area. If it is stuck, end floating-dock.exe in Task Manager and start it again.");
             return;
         }
     }
     let cfg = load_or_create_config();
     let root = register_root_class();
     if root == 0 {
+        fatal("Floating Dock could not start", "Could not create the main controller window (RegisterClassExW/CreateWindowExW failed).");
         return;
     }
     let Some(dock) = DockState::new(cfg.clone()) else {
+        fatal("Floating Dock could not start", "Could not create the Dock window. Your screen resolution may be too small, or the desktop is not accepting layered windows.");
         return;
     };
     let dock_hwnd = dock.hwnd;
